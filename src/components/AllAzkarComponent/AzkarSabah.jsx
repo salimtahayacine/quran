@@ -1,16 +1,10 @@
-import  { useMainContext } from "../../Context/MainContext"
-import {data} from '../Data/AzkarSabahData'
-import Azkar from "./Azkar"
+import React from 'react'
+import AzkarCategory from './AzkarCategory'
 
-const PrayingAzkar = () => {
-     
-  const { theme } = useMainContext()
-    
+const AzkarSabah = () => {
   return (
-    <div className={`praying_azkar ${theme} `} >
-       <Azkar data={data} nameOfAzkar={' اذكار الصباح '} />
-    </div>
+    <AzkarCategory category="أذكار الصباح" nameOfAzkar="أذكار الصباح" />
   )
 }
 
-export default PrayingAzkar
+export default AzkarSabah

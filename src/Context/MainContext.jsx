@@ -19,9 +19,9 @@ const MainContextProvider = ({ children }) => {
     );
     const [jusNumber, setJushNumber] = useState(1);
     const [fontType, setFontType] = useState("");
-    const [audioScource, setAudioScource] = useState(
-      localStorage.getItem("audio-scr")
-       ? localStorage.getItem("audio-scr")
+    const [readerIdentifier, setReaderIdentifier] = useState(
+      localStorage.getItem("readerIdentifier")
+       ? localStorage.getItem("readerIdentifier")
        : ""
     )
     const [fontSize, setFontSize] = useState(
@@ -33,14 +33,6 @@ const MainContextProvider = ({ children }) => {
   const [readerName, setReaderName] = useState(
     localStorage.getItem("reader-name")
       ? localStorage.getItem("reader-name")
-      : ""
-  );
-  const [readerImg, setReaderImg] = useState(
-    localStorage.getItem("reader-img") ? localStorage.getItem("reader-img") : ""
-  );
-  const [readerInfo, setReaderInfo] = useState(
-    localStorage.getItem("reader-info")
-      ? localStorage.getItem("reader-info")
       : ""
   );
  
@@ -57,16 +49,8 @@ const MainContextProvider = ({ children }) => {
   }, [readerName]);
 
   useEffect(() => {
-    localStorage.setItem("reader-info", readerInfo);
-  }, [readerInfo]);
-  
-  useEffect(() => {
-    localStorage.setItem("reader-img", readerImg);
-  }, [readerImg]);
-
-  useEffect(() => {
-    localStorage.setItem("audio-scr", audioScource);
-  }, [audioScource]);
+    localStorage.setItem("readerIdentifier", readerIdentifier);
+  }, [readerIdentifier]);
 
   
 
@@ -84,11 +68,9 @@ const MainContextProvider = ({ children }) => {
         surahNumber,
         jusNumber,
         readerName,
-        readerImg,
-        readerInfo,
         setTheme,
         audioClass,
-        audioScource,
+        readerIdentifier,
         setShowAllSurah,
         setSetingBlock,
         setFontType,
@@ -99,10 +81,8 @@ const MainContextProvider = ({ children }) => {
         setSurahNumber,
         setJushNumber,
         setReaderName,
-        setReaderImg,
-        setReaderInfo,
         setAudioClass,
-        setAudioScource,
+        setReaderIdentifier,
       }}
     >
       {children}

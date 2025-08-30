@@ -1,15 +1,9 @@
-import  { useMainContext } from "../../Context/MainContext"
-import {data} from '../Data/EndQuranDoaaData'
-import Azkar from "./Azkar"
+import React from 'react'
+import AzkarCategory from './AzkarCategory'
 
 const DoaaEndQuran = () => {
-     
-  const { theme } = useMainContext()
-    
   return (
-    <div className={`praying_azkar ${theme} `} >
-       <Azkar data={data} nameOfAzkar={' دعاء ختم القران  '} />
-    </div>
+    <AzkarCategory category="دعاء ختم القرآن الكريم" nameOfAzkar="دعاء ختم القرآن الكريم" />
   )
 }
 

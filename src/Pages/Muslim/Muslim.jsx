@@ -1,27 +1,47 @@
 import "./Muslim.scss";
 import { useMainContext } from "../../Context/MainContext";
-import { muslimHadithCategories } from "../../components/Data/MuslimData";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
- 
+import Loading from "../../components/Loading/Loading";
+import { HADITH_API_URL } from "../../apiConfig";
+
 const Muslim = () => {
   const { theme } = useMainContext();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const [editions, setEditions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const handleHadithCategory = (categoryName) => {
-    const collection = "Sahih Muslim";
-    const  category = categoryName;
-    localStorage.setItem("category", category);
-    localStorage.setItem("collection", collection);
+  useEffect(() => {
+    const fetchEditions = async () => {
+      try {
+        const response = await axios.get(HADITH_API_URL);
+        const muslimEditions = Object.values(response.data).filter(
+          (edition) => edition.collection.some(c => c.slug.includes("muslim"))
+        );
+        setEditions(muslimEditions);
+      } catch (error) {
+        console.log(error);
+        setError("Failed to fetch Hadith editions. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEditions();
+  }, []);
+
+  const handleHadithCategory = (editionName) => {
+    localStorage.setItem("edition", editionName);
     navigate("/hadith");
   };
-
 
   return (
     <div className={`muslim ${theme}`}>
       <div className="container">
-          <h1>
-             أبو الحسين مسلم بن الحجاج بن مسلم بن ورد بن كوشاذ القشيري النيسابوري
-          </h1>
+        <h1>
+          أبو الحسين مسلم بن الحجاج بن مسلم بن ورد بن كوشاذ القشيري النيسابوري
+        </h1>
         <h3>
           ، من أبرز علماء الحديث عند أهل السنة والجماعة. ولد في نيسابور حوالي
           عام 206 هـ، ونشأ في بيت علم وفضل حيث كان أبوه الحجاج من المشيخة. أقبل
@@ -34,15 +54,18 @@ const Muslim = () => {
           قرابة الخمسة عشرة عامًا في طلب الحديث،
         </h3>
         <div className="all_categories">
-          {muslimHadithCategories.map((item) => (
-            <div
-              className="category"
-              key={item.id}
-              onClick={()=> handleHadithCategory(item.nameEn)}
-             >
-              {item.nameAr}
-            </div>
-          ))}
+          {loading && <Loading />}
+          {error && <div className="error-message">{error}</div>}
+          {!loading && !error &&
+            editions.map((item) => (
+              <div
+                className="category"
+                key={item.name}
+                onClick={() => handleHadithCategory(item.name)}
+              >
+                {item.collection[0].title} ({item.language})
+              </div>
+            ))}
         </div>
       </div>
     </div>
@@ -50,4 +73,3 @@ const Muslim = () => {
 };
 
 export default Muslim;
-// "Sahih Muslim"

@@ -3,65 +3,47 @@ import React, { useEffect, useState } from "react";
 import { useMainContext } from "../../Context/MainContext";
 import axios from "axios";
 import Loading from "../../components/Loading/Loading";
+import { HADITH_API_URL } from "../../apiConfig";
 
 const Hadith = () => {
   const { theme } = useMainContext();
-
-  const [allHdith, setAllHadith] = useState(null);
+  const [allHadith, setAllHadith] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const myCtegory = localStorage.getItem("category")
-      ? localStorage.getItem("category")
-      : "Revelation";
-
-    const myCollection = localStorage.getItem("collection")
-      ? localStorage.getItem("collection")
-      : "Sahih Bukhari";
+    const edition = localStorage.getItem("edition") || "eng-bukhari";
 
     const fetchHadith = async () => {
-      const options = {
-        method: "GET",
-        url: "https://hadiths-api.p.rapidapi.com/hadiths",
-        params: {
-          collection: myCollection,
-          category: myCtegory,
-        },
-        headers: {
-          "X-RapidAPI-Key":
-            "d6c83c792dmshb54922b9f8ad47ep187303jsn12edad3c9197",
-          "X-RapidAPI-Host": "hadiths-api.p.rapidapi.com",
-        },
-      };
-
       try {
-        const response = await axios.request(options);
+        const response = await axios.get(
+          `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${edition}.json`
+        );
         setAllHadith(response.data.hadiths);
-        console.log((response.data.hadiths))
       } catch (error) {
         console.error(error);
+        setError("Failed to fetch Hadith data. Please try again later.");
+      } finally {
+        setLoading(false);
       }
     };
     fetchHadith();
-   }, []);
-
-
+  }, []);
 
   return (
     <div className={`hadiths ${theme}`}>
       <div className="container">
         <div className="all_hadiths">
-          {allHdith ? (
-            allHdith.length > 0 ? (
-              allHdith.map((item) => (
-                <div className="hadith" key={item.id}>
-                  {item.Arabic_Hadith}
-                </div>
-              ))
-            ) : (
-              <Loading />
-            )
+          {loading && <Loading />}
+          {error && <div className="error-message">{error}</div>}
+          {!loading && !error && allHadith && allHadith.length > 0 ? (
+            allHadith.map((item) => (
+              <div className="hadith" key={item.hadithnumber}>
+                {item.text}
+              </div>
+            ))
           ) : (
-            <Loading />
+            !loading && !error && <div>No hadiths found</div>
           )}
         </div>
       </div>

@@ -1,45 +1,57 @@
 import "./Readers.scss";
-import { data } from "../Data/QuranReaders";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { useMainContext } from "../../Context/MainContext";
 import { useNavigate } from "react-router-dom";
-
-
-
 
 const Readers = () => {
   const navigate = useNavigate();
   const { theme, setReaderName, setReaderImg, setReaderInfo, setAudioScource } =
     useMainContext();
+  const [readers, setReaders] = useState([]);
 
-  const handleReaderClick = (name, img, info, scr) => {
+  useEffect(() => {
+    const fetchReaders = async () => {
+      try {
+        const response = await axios.get(
+          "http://api.alquran.cloud/v1/edition?format=audio"
+        );
+        setReaders(response.data.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchReaders();
+  }, []);
+
+  const handleReaderClick = (name, identifier) => {
     window.scrollTo({
       top: 0,
       left: 0,
       behavior: "smooth",
     });
     setReaderName(name);
-    setReaderImg(img);
-    setReaderInfo(info);
-    setAudioScource(scr)
+    setReaderImg(""); // API doesn't provide images
+    setReaderInfo(""); // API doesn't provide info
+    setAudioScource(identifier);
     navigate("/reader");
-
   };
+
   return (
     <div className={`readers ${theme}`}>
       <div className="container">
         <h3> محطات القراء </h3>
         <div className="readers_container">
-          {data.map((item) => (
+          {readers.map((item) => (
             <div
               className="reader"
-              key={item.id}
-              onClick={() => handleReaderClick(item.title, item.img, item.info, item.api)}
+              key={item.identifier}
+              onClick={() =>
+                handleReaderClick(item.englishName, item.identifier)
+              }
             >
-              <div className="img">
-                <img src={item.img} alt="" />
-              </div>
               <div className="name">
-                <p> {item.title} </p>
+                <p> {item.englishName} </p>
               </div>
             </div>
           ))}
